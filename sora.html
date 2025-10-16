@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sora 2 Video Generator</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: linear-gradient(135deg, #0f0f0f 0%, #1a1a2e 100%);
+        color: #f0f0f0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          Oxygen, Ubuntu, Cantarell, sans-serif;
+        min-height: 100vh;
+      }
+
+      .container {
+        display: grid;
+        grid-template-columns: 420px 1fr;
+        height: 100vh;
+        gap: 0;
+      }
+
+      /* Left Panel - Controls */
+      .left-panel {
+        background: rgba(26, 26, 46, 0.8);
+        backdrop-filter: blur(10px);
+        border-right: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 2em;
+        overflow-y: auto;
+        box-shadow: 2px 0 20px rgba(0, 0, 0, 0.3);
+      }
+
+      .left-panel::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      .left-panel::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      .left-panel::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 4px;
+      }
+
+      .left-panel::-webkit-scrollbar-thumb:hover {
+        background: rgba(255, 255, 255, 0.3);
+      }
+
+      h1 {
+        font-size: 1.8em;
+        margin-bottom: 0.3em;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .subtitle {
+        font-size: 0.9em;
+        color: #888;
+        margin-bottom: 2em;
+      }
+
+      .form-group {
+        margin-bottom: 1.5em;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 0.5em;
+        font-weight: 600;
+        font-size: 0.9em;
+        color: #b8b8d1;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      input[type="password"],
+      input[type="text"],
+      select,
+      textarea {
+        width: 100%;
+        font: inherit;
+        color: #f0f0f0;
+        background: rgba(42, 42, 58, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        padding: 0.75em;
+        transition: all 0.3s ease;
+      }
+
+      input[type="password"]:focus,
+      input[type="text"]:focus,
+      select:focus,
+      textarea:focus {
+        outline: none;
+        border-color: #667eea;
+        background: rgba(42, 42, 58, 0.8);
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+
+      input[type="file"] {
+        width: 100%;
+        padding: 0.75em;
+        background: rgba(42, 42, 58, 0.6);
+        border: 1px dashed rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        color: #f0f0f0;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      input[type="file"]:hover {
+        border-color: #667eea;
+        background: rgba(42, 42, 58, 0.8);
+      }
+
+      textarea {
+        height: 6em;
+        resize: vertical;
+        font-family: inherit;
+      }
+
+      .api-key-group {
+        position: relative;
+      }
+
+      .api-key-buttons {
+        display: flex;
+        gap: 0.5em;
+        margin-top: 0.5em;
+      }
+
+      button {
+        font: inherit;
+        padding: 0.75em 1.5em;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-size: 0.85em;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        width: 100%;
+        padding: 1em;
+        font-size: 1em;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+      }
+
+      .btn-primary:active {
+        transform: translateY(0);
+      }
+
+      .btn-secondary {
+        background: rgba(255, 255, 255, 0.1);
+        color: #f0f0f0;
+        flex: 1;
+      }
+
+      .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.15);
+      }
+
+      .btn-danger {
+        background: rgba(244, 67, 54, 0.2);
+        color: #ff6b6b;
+        flex: 1;
+      }
+
+      .btn-danger:hover {
+        background: rgba(244, 67, 54, 0.3);
+      }
+
+      #imageInputGroup {
+        display: none;
+      }
+
+      #imageInputGroup.visible {
+        display: block;
+      }
+
+      /* Right Panel - Video Gallery */
+      .right-panel {
+        background: #0f0f0f;
+        padding: 2em;
+        overflow-y: auto;
+      }
+
+      .right-panel::-webkit-scrollbar {
+        width: 10px;
+      }
+
+      .right-panel::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      .right-panel::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 5px;
+      }
+
+      .right-panel::-webkit-scrollbar-thumb:hover {
+        background: rgba(255, 255, 255, 0.3);
+      }
+
+      .gallery-header {
+        margin-bottom: 2em;
+      }
+
+      .gallery-header h2 {
+        font-size: 1.5em;
+        color: #f0f0f0;
+        margin-bottom: 0.3em;
+      }
+
+      .gallery-header p {
+        color: #888;
+        font-size: 0.9em;
+      }
+
+      .videos-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+        gap: 1.5em;
+      }
+
+      .video-card {
+        background: rgba(26, 26, 46, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 1.5em;
+        transition: all 0.3s ease;
+      }
+
+      .video-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+        border-color: rgba(102, 126, 234, 0.3);
+      }
+
+      .video-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1em;
+      }
+
+      .video-info {
+        flex: 1;
+      }
+
+      .video-id {
+        font-size: 0.75em;
+        color: #667eea;
+        font-weight: 600;
+        margin-bottom: 0.3em;
+      }
+
+      .video-prompt {
+        font-size: 0.9em;
+        color: #ddd;
+        line-height: 1.4;
+        margin-bottom: 0.5em;
+      }
+
+      .video-params {
+        font-size: 0.75em;
+        color: #888;
+      }
+
+      .video-status {
+        padding: 0.4em 0.8em;
+        border-radius: 6px;
+        font-size: 0.75em;
+        font-weight: 600;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      .status-queued {
+        background: rgba(255, 193, 7, 0.2);
+        color: #ffc107;
+      }
+
+      .status-processing {
+        background: rgba(33, 150, 243, 0.2);
+        color: #42a5f5;
+      }
+
+      .status-completed {
+        background: rgba(76, 175, 80, 0.2);
+        color: #66bb6a;
+      }
+
+      .status-failed {
+        background: rgba(244, 67, 54, 0.2);
+        color: #ef5350;
+      }
+
+      .progress-bar {
+        width: 100%;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 2px;
+        margin: 1em 0;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        transition: width 0.3s ease;
+        border-radius: 2px;
+      }
+
+      .video-player {
+        width: 100%;
+        border-radius: 8px;
+        margin-top: 1em;
+        background: #000;
+      }
+
+      .video-actions {
+        display: flex;
+        gap: 0.5em;
+        margin-top: 1em;
+      }
+
+      .btn-small {
+        padding: 0.5em 1em;
+        font-size: 0.8em;
+        flex: 1;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 4em 2em;
+        color: #666;
+      }
+
+      .empty-state-icon {
+        font-size: 4em;
+        margin-bottom: 0.5em;
+        opacity: 0.3;
+      }
+
+      .empty-state h3 {
+        font-size: 1.3em;
+        margin-bottom: 0.5em;
+        color: #888;
+      }
+
+      .empty-state p {
+        font-size: 0.9em;
+      }
+
+      @media (max-width: 1200px) {
+        .container {
+          grid-template-columns: 1fr;
+        }
+
+        .left-panel {
+          border-right: none;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .videos-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Animations */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .video-card {
+        animation: fadeIn 0.5s ease;
+      }
+
+      /* Loading spinner */
+      .spinner {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top-color: #667eea;
+        animation: spin 0.8s linear infinite;
+        margin-right: 0.5em;
+        vertical-align: middle;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Price Calculator */
+      .price-calculator {
+        background: rgba(102, 126, 234, 0.1);
+        border: 1px solid rgba(102, 126, 234, 0.3);
+        border-radius: 8px;
+        padding: 1.5em;
+        margin-bottom: 1.5em;
+      }
+
+      .price-calculator-header {
+        font-size: 0.9em;
+        font-weight: 600;
+        color: #b8b8d1;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 1em;
+      }
+
+      .price-breakdown {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5em;
+        margin-bottom: 1em;
+        font-size: 0.85em;
+        color: #ddd;
+      }
+
+      .price-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .price-row-label {
+        color: #999;
+      }
+
+      .price-row-value {
+        color: #f0f0f0;
+        font-weight: 500;
+      }
+
+      .price-total {
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 1em;
+        margin-top: 0.5em;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .price-total-label {
+        font-size: 1em;
+        font-weight: 600;
+        color: #b8b8d1;
+      }
+
+      .price-total-value {
+        font-size: 1.5em;
+        font-weight: 700;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Left Panel: Controls -->
+      <div class="left-panel">
+        <h1>Sora 2 Generator</h1>
+        <p class="subtitle">Create stunning AI-powered videos</p>
+
+        <!-- API Key Input -->
+        <div class="form-group api-key-group">
+          <label for="apiKey">API Key</label>
+          <input
+            type="password"
+            id="apiKey"
+            placeholder="sk-... (paste your API key here)"
+          />
+          <div class="api-key-buttons">
+            <button class="btn-secondary" id="saveKeyBtn">Save Key</button>
+            <button class="btn-danger" id="clearKeyBtn">Clear Key</button>
+          </div>
+          <a
+            href="https://platform.openai.com/api-keys"
+            target="_blank"
+            rel="noreferrer noopener"
+            style="display: block; margin-top: 0.5em; font-size: 0.8em; color: #667eea; text-decoration: none;"
+          >
+            Get your API key →
+          </a>
+        </div>
+
+        <!-- Mode Selection: Text or Image -->
+        <div class="form-group">
+          <label for="modeSelect">Generation Mode</label>
+          <select id="modeSelect">
+            <option value="text">Text to Video</option>
+            <option value="image">Image to Video</option>
+          </select>
+        </div>
+
+        <!-- Prompt Input -->
+        <div class="form-group">
+          <label for="prompt">Prompt</label>
+          <textarea
+            id="prompt"
+            placeholder="Describe the video you want to generate..."
+          ></textarea>
+        </div>
+
+        <!-- Image Input (shown only for image mode) -->
+        <div class="form-group" id="imageInputGroup">
+          <label for="imageInput">Reference Image</label>
+          <input
+            type="file"
+            id="imageInput"
+            accept="image/png, image/jpeg, image/webp"
+          />
+        </div>
+
+        <!-- Model Selection -->
+        <div class="form-group">
+          <label for="modelSelect">Model</label>
+          <select id="modelSelect">
+            <option value="sora-2">Sora 2 (Standard)</option>
+            <option value="sora-2-pro">Sora 2 Pro (High Quality)</option>
+          </select>
+        </div>
+
+        <!-- Resolution/Aspect Ratio Selection -->
+        <div class="form-group">
+          <label for="resolutionSelect">Resolution</label>
+          <select id="resolutionSelect">
+            <!-- Options will be populated by script based on model -->
+          </select>
+        </div>
+
+        <!-- Duration Selection -->
+        <div class="form-group">
+          <label for="durationSelect">Duration</label>
+          <select id="durationSelect">
+            <option value="4">4 seconds</option>
+            <option value="8">8 seconds</option>
+            <option value="12">12 seconds</option>
+          </select>
+        </div>
+
+        <!-- Price Calculator -->
+        <div class="price-calculator">
+          <div class="price-calculator-header">💰 Price Estimate</div>
+          <div class="price-breakdown">
+            <div class="price-row">
+              <span class="price-row-label">Model:</span>
+              <span class="price-row-value" id="priceModel">Sora 2</span>
+            </div>
+            <div class="price-row">
+              <span class="price-row-label">Resolution:</span>
+              <span class="price-row-value" id="priceResolution">1280×720</span>
+            </div>
+            <div class="price-row">
+              <span class="price-row-label">Duration:</span>
+              <span class="price-row-value" id="priceDuration">4 seconds</span>
+            </div>
+            <div class="price-row">
+              <span class="price-row-label">Rate:</span>
+              <span class="price-row-value" id="priceRate">$0.10/second</span>
+            </div>
+          </div>
+          <div class="price-total">
+            <span class="price-total-label">Estimated Cost:</span>
+            <span class="price-total-value" id="priceTotal">$0.40</span>
+          </div>
+        </div>
+
+        <!-- Generate Button -->
+        <button class="btn-primary" id="generateBtn">Generate Video</button>
+      </div>
+
+      <!-- Right Panel: Video Gallery -->
+      <div class="right-panel">
+        <div class="gallery-header">
+          <h2>Generated Videos</h2>
+          <p id="videoCount">No videos yet</p>
+        </div>
+        <div class="videos-grid" id="videosGrid">
+          <div class="empty-state">
+            <div class="empty-state-icon">🎬</div>
+            <h3>No videos yet</h3>
+            <p>
+              Configure your settings on the left and click "Generate Video" to
+              get started
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const apiKeyInput = document.getElementById("apiKey");
+        const saveKeyBtn = document.getElementById("saveKeyBtn");
+        const clearKeyBtn = document.getElementById("clearKeyBtn");
+        const modeSelect = document.getElementById("modeSelect");
+        const promptInput = document.getElementById("prompt");
+        const imageInputGroup = document.getElementById("imageInputGroup");
+        const imageInput = document.getElementById("imageInput");
+        const modelSelect = document.getElementById("modelSelect");
+        const resolutionSelect = document.getElementById("resolutionSelect");
+        const durationSelect = document.getElementById("durationSelect");
+        const generateBtn = document.getElementById("generateBtn");
+        const videosGrid = document.getElementById("videosGrid");
+        const videoCount = document.getElementById("videoCount");
+
+        // Store active video generation tasks
+        const activeGenerations = new Map();
+
+        // Allowed resolutions for each model
+        const resolutionsStandard = [
+          { value: "1280x720", label: "1280×720 (16:9)" },
+          { value: "720x1280", label: "720×1280 (9:16)" },
+        ];
+        const resolutionsPro = [
+          ...resolutionsStandard,
+          { value: "1792x1024", label: "1792×1024 (16:9, Pro only)" },
+          { value: "1024x1792", label: "1024×1792 (9:16, Pro only)" },
+        ];
+
+        // ============================================================
+        // API KEY MANAGEMENT (localStorage)
+        // ============================================================
+
+        // Load API key from localStorage on page load
+        function loadApiKey() {
+          const savedKey = localStorage.getItem("sora_api_key");
+          if (savedKey) {
+            apiKeyInput.value = savedKey;
+          }
+        }
+
+        // Save API key to localStorage
+        saveKeyBtn.addEventListener("click", () => {
+          const apiKey = apiKeyInput.value.trim();
+          if (apiKey) {
+            localStorage.setItem("sora_api_key", apiKey);
+            showNotification("API key saved successfully!", "success");
+          } else {
+            showNotification("Please enter an API key first", "error");
+          }
+        });
+
+        // Clear API key from localStorage
+        clearKeyBtn.addEventListener("click", () => {
+          if (
+            confirm(
+              "Are you sure you want to clear the saved API key? This cannot be undone."
+            )
+          ) {
+            localStorage.removeItem("sora_api_key");
+            apiKeyInput.value = "";
+            showNotification("API key cleared", "success");
+          }
+        });
+
+        // Initialize API key on load
+        loadApiKey();
+
+        // ============================================================
+        // UI HELPERS
+        // ============================================================
+
+        function showNotification(message, type = "info") {
+          // Simple notification - you could enhance this with a toast library
+          const styles = {
+            success: "background: rgba(76, 175, 80, 0.2); color: #66bb6a;",
+            error: "background: rgba(244, 67, 54, 0.2); color: #ef5350;",
+            info: "background: rgba(33, 150, 243, 0.2); color: #42a5f5;",
+          };
+
+          const notification = document.createElement("div");
+          notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1em 1.5em;
+            border-radius: 8px;
+            font-weight: 600;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+            ${styles[type]}
+          `;
+          notification.textContent = message;
+          document.body.appendChild(notification);
+
+          setTimeout(() => {
+            notification.style.opacity = "0";
+            notification.style.transform = "translateY(-20px)";
+            notification.style.transition = "all 0.3s ease";
+            setTimeout(() => notification.remove(), 300);
+          }, 3000);
+        }
+
+        function updateVideoCount() {
+          const count = activeGenerations.size;
+          if (count === 0) {
+            videoCount.textContent = "No videos yet";
+          } else if (count === 1) {
+            videoCount.textContent = "1 video";
+          } else {
+            videoCount.textContent = `${count} videos`;
+          }
+        }
+
+        // ============================================================
+        // RESOLUTION MANAGEMENT
+        // ============================================================
+
+        function populateResolutions() {
+          const isPro = modelSelect.value === "sora-2-pro";
+          const options = isPro ? resolutionsPro : resolutionsStandard;
+          resolutionSelect.innerHTML = "";
+          options.forEach((opt) => {
+            const optionEl = document.createElement("option");
+            optionEl.value = opt.value;
+            optionEl.textContent = opt.label;
+            resolutionSelect.appendChild(optionEl);
+          });
+          resolutionSelect.selectedIndex = 0;
+        }
+
+        populateResolutions();
+
+        // ============================================================
+        // PRICE CALCULATOR
+        // ============================================================
+
+        function calculatePrice() {
+          const model = modelSelect.value;
+          const resolution = resolutionSelect.value;
+          const duration = parseInt(durationSelect.value);
+
+          // Pricing structure based on Sora API
+          let pricePerSecond;
+
+          if (model === "sora-2") {
+            // sora-2: $0.10/second for 720x1280 or 1280x720
+            pricePerSecond = 0.1;
+          } else if (model === "sora-2-pro") {
+            // sora-2-pro: $0.30/second for standard, $0.50/second for high-res
+            if (resolution === "1792x1024" || resolution === "1024x1792") {
+              pricePerSecond = 0.5;
+            } else {
+              pricePerSecond = 0.3;
+            }
+          }
+
+          const totalCost = pricePerSecond * duration;
+
+          // Update UI
+          document.getElementById("priceModel").textContent =
+            model === "sora-2" ? "Sora 2 (Standard)" : "Sora 2 Pro";
+
+          document.getElementById("priceResolution").textContent =
+            resolution.replace("x", "×");
+
+          document.getElementById(
+            "priceDuration"
+          ).textContent = `${duration} second${duration !== 1 ? "s" : ""}`;
+
+          document.getElementById(
+            "priceRate"
+          ).textContent = `$${pricePerSecond.toFixed(2)}/second`;
+
+          document.getElementById(
+            "priceTotal"
+          ).textContent = `$${totalCost.toFixed(2)}`;
+        }
+
+        // Update price when selections change
+        resolutionSelect.addEventListener("change", calculatePrice);
+        durationSelect.addEventListener("change", calculatePrice);
+
+        // Initialize price on page load
+        calculatePrice();
+
+        // ============================================================
+        // MODE TOGGLE
+        // ============================================================
+
+        modeSelect.addEventListener("change", () => {
+          if (modeSelect.value === "image") {
+            imageInputGroup.classList.add("visible");
+          } else {
+            imageInputGroup.classList.remove("visible");
+            imageInput.value = "";
+          }
+        });
+
+        modelSelect.addEventListener("change", () => {
+          populateResolutions();
+          calculatePrice();
+        });
+
+        // ============================================================
+        // IMAGE RESIZING
+        // ============================================================
+
+        async function resizeImageToResolution(
+          file,
+          targetWidth,
+          targetHeight
+        ) {
+          return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+              const img = new Image();
+              img.onload = () => {
+                const canvas = document.createElement("canvas");
+                canvas.width = targetWidth;
+                canvas.height = targetHeight;
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+
+                canvas.toBlob((blob) => {
+                  if (blob) {
+                    const resizedFile = new File(
+                      [blob],
+                      file.name.replace(/\.[^/.]+$/, ".png"),
+                      { type: "image/png" }
+                    );
+                    resolve(resizedFile);
+                  } else {
+                    reject(new Error("Failed to create image blob"));
+                  }
+                }, "image/png");
+              };
+              img.onerror = () => reject(new Error("Failed to load image"));
+              img.src = e.target.result;
+            };
+            reader.onerror = () => reject(new Error("Failed to read file"));
+            reader.readAsDataURL(file);
+          });
+        }
+
+        // ============================================================
+        // VIDEO CARD MANAGEMENT
+        // ============================================================
+
+        function createVideoCard(videoId, params) {
+          // Remove empty state if it exists
+          const emptyState = videosGrid.querySelector(".empty-state");
+          if (emptyState) {
+            emptyState.remove();
+          }
+
+          const card = document.createElement("div");
+          card.className = "video-card";
+          card.id = `card-${videoId}`;
+
+          card.innerHTML = `
+            <div class="video-card-header">
+              <div class="video-info">
+                <div class="video-id">${videoId}</div>
+                <div class="video-prompt">${params.prompt}</div>
+                <div class="video-params">
+                  ${params.model} • ${params.size} • ${params.seconds}s
+                </div>
+              </div>
+              <div class="video-status status-queued">Queued</div>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: 0%"></div>
+            </div>
+            <div class="video-container"></div>
+          `;
+
+          // Insert at the beginning of the grid
+          videosGrid.insertBefore(card, videosGrid.firstChild);
+
+          return card;
+        }
+
+        function updateVideoCardStatus(videoId, status, progress = 0) {
+          const card = document.getElementById(`card-${videoId}`);
+          if (!card) return;
+
+          const statusEl = card.querySelector(".video-status");
+          const progressFill = card.querySelector(".progress-fill");
+
+          // Update status badge
+          statusEl.className = "video-status";
+          let statusText = status;
+
+          if (status === "queued") {
+            statusEl.classList.add("status-queued");
+            statusText = "Queued";
+          } else if (status === "in_progress") {
+            statusEl.classList.add("status-processing");
+            statusText = `Processing ${progress}%`;
+          } else if (status === "completed") {
+            statusEl.classList.add("status-completed");
+            statusText = "Completed";
+          } else if (status === "failed") {
+            statusEl.classList.add("status-failed");
+            statusText = "Failed";
+          }
+
+          statusEl.textContent = statusText;
+
+          // Update progress bar
+          if (progressFill) {
+            progressFill.style.width = `${progress}%`;
+          }
+        }
+
+        function addVideoToCard(videoId, videoURL) {
+          const card = document.getElementById(`card-${videoId}`);
+          if (!card) return;
+
+          const container = card.querySelector(".video-container");
+          container.innerHTML = `
+            <video class="video-player" controls>
+              <source src="${videoURL}" type="video/mp4">
+              Your browser does not support the video tag.
+            </video>
+            <div class="video-actions">
+              <a href="${videoURL}" download="sora_${videoId}.mp4" style="text-decoration: none; flex: 1;">
+                <button class="btn-secondary btn-small" style="width: 100%;">Download</button>
+              </a>
+              <button class="btn-danger btn-small" onclick="removeVideoCard('${videoId}')">Remove</button>
+            </div>
+          `;
+        }
+
+        // Global function for remove button
+        window.removeVideoCard = function (videoId) {
+          const card = document.getElementById(`card-${videoId}`);
+          if (card) {
+            card.style.opacity = "0";
+            card.style.transform = "scale(0.9)";
+            card.style.transition = "all 0.3s ease";
+            setTimeout(() => {
+              card.remove();
+              activeGenerations.delete(videoId);
+              updateVideoCount();
+
+              // Show empty state if no videos left
+              if (activeGenerations.size === 0) {
+                videosGrid.innerHTML = `
+                  <div class="empty-state">
+                    <div class="empty-state-icon">🎬</div>
+                    <h3>No videos yet</h3>
+                    <p>Configure your settings on the left and click "Generate Video" to get started</p>
+                  </div>
+                `;
+              }
+            }, 300);
+          }
+        };
+
+        // ============================================================
+        // VIDEO GENERATION (CONCURRENT SUPPORT)
+        // ============================================================
+
+        async function generateVideo(params) {
+          const { apiKey, prompt, mode, model, size, seconds, imageFile } =
+            params;
+
+          try {
+            let response;
+
+            if (mode === "text") {
+              // Text-to-video
+              const requestBody = {
+                model: model,
+                prompt: prompt,
+                size: size,
+                seconds: seconds,
+              };
+              response = await fetch("https://api.openai.com/v1/videos", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: "Bearer " + apiKey,
+                },
+                body: JSON.stringify(requestBody),
+              });
+            } else {
+              // Image-to-video
+              const [targetWidth, targetHeight] = size.split("x").map(Number);
+
+              // Resize image
+              const resizedImage = await resizeImageToResolution(
+                imageFile,
+                targetWidth,
+                targetHeight
+              );
+
+              const formData = new FormData();
+              formData.append("model", model);
+              formData.append("prompt", prompt);
+              formData.append("size", size);
+              formData.append("seconds", seconds);
+              formData.append("input_reference", resizedImage);
+
+              response = await fetch("https://api.openai.com/v1/videos", {
+                method: "POST",
+                headers: {
+                  Authorization: "Bearer " + apiKey,
+                },
+                body: formData,
+              });
+            }
+
+            if (!response.ok) {
+              const errData = await response.json().catch(() => ({}));
+              throw new Error(errData.error?.message || response.statusText);
+            }
+
+            const result = await response.json();
+            const videoId = result.id;
+
+            if (!videoId) {
+              throw new Error("No video ID returned");
+            }
+
+            // Create video card
+            const card = createVideoCard(videoId, params);
+            activeGenerations.set(videoId, { card, params });
+            updateVideoCount();
+
+            // Start polling for this video
+            pollVideoStatus(videoId, apiKey);
+          } catch (err) {
+            console.error(err);
+            showNotification("Error: " + err.message, "error");
+          }
+        }
+
+        async function pollVideoStatus(videoId, apiKey) {
+          try {
+            let status = "queued";
+            let progress = 0;
+
+            while (status === "queued" || status === "in_progress") {
+              await new Promise((res) => setTimeout(res, 5000));
+
+              const statusRes = await fetch(
+                `https://api.openai.com/v1/videos/${videoId}`,
+                {
+                  method: "GET",
+                  headers: { Authorization: "Bearer " + apiKey },
+                }
+              );
+
+              if (!statusRes.ok) {
+                throw new Error(
+                  "Failed to check status: " + statusRes.statusText
+                );
+              }
+
+              const statusData = await statusRes.json();
+              status = statusData.status;
+              progress = statusData.progress || 0;
+
+              updateVideoCardStatus(videoId, status, progress);
+            }
+
+            if (status === "failed") {
+              updateVideoCardStatus(videoId, "failed", 0);
+              showNotification(`Video ${videoId} failed`, "error");
+              return;
+            }
+
+            // Download completed video
+            const contentRes = await fetch(
+              `https://api.openai.com/v1/videos/${videoId}/content`,
+              {
+                method: "GET",
+                headers: { Authorization: "Bearer " + apiKey },
+              }
+            );
+
+            if (!contentRes.ok) {
+              throw new Error("Failed to retrieve video content");
+            }
+
+            const videoBlob = await contentRes.blob();
+            const videoURL = URL.createObjectURL(videoBlob);
+
+            addVideoToCard(videoId, videoURL);
+            updateVideoCardStatus(videoId, "completed", 100);
+            showNotification(`Video ${videoId} completed!`, "success");
+          } catch (err) {
+            console.error(err);
+            updateVideoCardStatus(videoId, "failed", 0);
+            showNotification(`Error for ${videoId}: ${err.message}`, "error");
+          }
+        }
+
+        // ============================================================
+        // GENERATE BUTTON HANDLER
+        // ============================================================
+
+        generateBtn.addEventListener("click", async () => {
+          const apiKey = apiKeyInput.value.trim();
+          const prompt = promptInput.value.trim();
+          const mode = modeSelect.value;
+          const model = modelSelect.value;
+          const size = resolutionSelect.value;
+          const seconds = durationSelect.value;
+
+          // Validation
+          if (!apiKey) {
+            showNotification("Please enter your API key", "error");
+            return;
+          }
+          if (!prompt) {
+            showNotification("Please enter a prompt", "error");
+            return;
+          }
+          if (mode === "image" && !imageInput.files[0]) {
+            showNotification(
+              "Please upload an image for Image-to-Video mode",
+              "error"
+            );
+            return;
+          }
+
+          // Prepare params
+          const params = {
+            apiKey,
+            prompt,
+            mode,
+            model,
+            size,
+            seconds,
+            imageFile: mode === "image" ? imageInput.files[0] : null,
+          };
+
+          // Start generation (non-blocking)
+          generateVideo(params);
+
+          // Optionally clear prompt for next generation
+          // promptInput.value = "";
+          // imageInput.value = "";
+        });
+      });
+    </script>
+  </body>
+</html>
