@@ -22,19 +22,6 @@ This is a straightforward web interface for generating AI videos using OpenAI's 
 - **Secure**: API keys stored locally in your browser
 - **Clean UI**: Modern, responsive design
 
-## 💰 Pricing
-
-The tool uses OpenAI's official Sora API pricing:
-
-| Model | Resolution | Price per Second |
-|-------|-----------|------------------|
-| sora-2 | 720×1280 (Portrait) | $0.10 |
-| sora-2 | 1280×720 (Landscape) | $0.10 |
-| sora-2-pro | 720×1280 (Portrait) | $0.30 |
-| sora-2-pro | 1280×720 (Landscape) | $0.30 |
-| sora-2-pro | 1024×1792 (Portrait) | $0.50 |
-| sora-2-pro | 1792×1024 (Landscape) | $0.50 |
-
 ## 🚀 Getting Started
 
 1. Open the tool in your browser
@@ -66,6 +53,7 @@ The tool uses OpenAI's official Sora API pricing:
 This is a single HTML file with embedded CSS and JavaScript. No build process, no dependencies, no backend required. Just open `index.html` in your browser and start generating videos.
 
 ### Supported Features:
+
 - Text-to-Video generation
 - Image-to-Video generation (with automatic image resizing)
 - Concurrent video generation
@@ -84,4 +72,3 @@ Feel free to fork, modify, and submit pull requests. This is a community tool!
 ## ⚠️ Disclaimer
 
 This tool requires a valid OpenAI API key and access to the Sora API. Video generation costs are charged directly to your OpenAI account. Please monitor your usage and costs accordingly.
-
