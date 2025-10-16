@@ -2,6 +2,10 @@
 
 A simple, beautiful web UI that connects directly to OpenAI's Sora 2 API for video generation. No subscriptions, no third-party providers - just pay OpenAI's standard API rates.
 
+## 🌐 Live Demo
+
+**[https://crownemmanuel.github.io/Sora2Generator/](https://crownemmanuel.github.io/Sora2Generator/)**
+
 ## 🎬 What is This?
 
 This is a straightforward web interface for generating AI videos using OpenAI's Sora 2 API. Instead of paying for expensive third-party subscriptions, you can use this tool with your own OpenAI API key and only pay for what you use at OpenAI's official API rates.
@@ -59,7 +63,7 @@ The tool uses OpenAI's official Sora API pricing:
 
 ## 🛠️ Technical Details
 
-This is a single HTML file with embedded CSS and JavaScript. No build process, no dependencies, no backend required. Just open `sora.html` in your browser and start generating videos.
+This is a single HTML file with embedded CSS and JavaScript. No build process, no dependencies, no backend required. Just open `index.html` in your browser and start generating videos.
 
 ### Supported Features:
 - Text-to-Video generation
